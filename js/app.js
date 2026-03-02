@@ -1,0 +1,124 @@
+class App {
+  constructor() {
+    this.game = new Game();
+    this.computer = new ComputerPlayer();
+    this.renderer = new BoardRenderer(
+      document.getElementById('board'),
+      document.getElementById('indicators')
+    );
+    this.mode = 'hvh';
+    this.computerTurn = false;
+
+    this.btnHvH = document.getElementById('btn-hvh');
+    this.btnHvC = document.getElementById('btn-hvc');
+    this.btnNewGame = document.getElementById('btn-new-game');
+    this.statusText = document.getElementById('status-text');
+    this.statusDot = document.getElementById('status-dot');
+
+    this.btnHvH.addEventListener('click', () => this.setMode('hvh'));
+    this.btnHvC.addEventListener('click', () => this.setMode('hvc'));
+    this.btnNewGame.addEventListener('click', () => this.newGame());
+
+    this.renderer.onColumnClick = (col) => this.handleColumnClick(col);
+    this.renderer.onColumnHover = (col) => {
+      if (!this.game.gameOver && !this.computerTurn) {
+        this.renderer.showHoverPreview(col, this.game.currentPlayer);
+      }
+    };
+    this.renderer.onColumnLeave = () => {
+      this.renderer.clearHoverPreviews();
+    };
+
+    this.updateStatus();
+    this.renderer.setIndicatorColor(this.game.currentPlayer);
+  }
+
+  setMode(mode) {
+    this.mode = mode;
+    this.btnHvH.classList.toggle('active', mode === 'hvh');
+    this.btnHvC.classList.toggle('active', mode === 'hvc');
+    this.newGame();
+  }
+
+  newGame() {
+    this.game.reset();
+    this.renderer.clear();
+    this.computerTurn = false;
+    this.updateStatus();
+    this.renderer.setIndicatorColor(this.game.currentPlayer);
+  }
+
+  async handleColumnClick(col) {
+    if (this.game.gameOver || this.computerTurn) return;
+
+    const result = await this.makeMove(col);
+    if (!result || !result.success) return;
+    if (this.game.gameOver) return;
+
+    if (this.mode === 'hvc') {
+      this.computerTurn = true;
+      this.updateStatus();
+      await new Promise((r) => setTimeout(r, 400));
+      const computerCol = this.computer.chooseColumn(this.game);
+      await this.makeMove(computerCol);
+      this.computerTurn = false;
+      this.updateStatus();
+    }
+  }
+
+  async makeMove(col) {
+    const result = this.game.dropPiece(col);
+    if (!result.success) return result;
+
+    await this.renderer.dropPiece(result.row, result.col, result.player);
+    this.renderer.clearHoverPreviews();
+
+    if (result.winner) {
+      this.renderer.highlightWinner(result.winningCells);
+      this.updateStatus();
+      return result;
+    }
+
+    if (result.draw) {
+      this.updateStatus();
+      return result;
+    }
+
+    this.updateStatus();
+    this.renderer.setIndicatorColor(this.game.currentPlayer);
+    return result;
+  }
+
+  updateStatus() {
+    const playerName = (player) => {
+      if (player === PLAYER_1) return 'Red';
+      if (this.mode === 'hvc') return 'Yellow (Computer)';
+      return 'Yellow';
+    };
+
+    if (this.game.winner) {
+      this.statusText.textContent = `${playerName(this.game.winner)} wins!`;
+      this.statusDot.className = `status-dot ${this.game.winner === PLAYER_1 ? 'dot-p1' : 'dot-p2'}`;
+      return;
+    }
+
+    if (this.game.gameOver) {
+      this.statusText.textContent = "It's a draw!";
+      this.statusDot.className = 'status-dot dot-draw';
+      return;
+    }
+
+    if (this.computerTurn) {
+      this.statusText.textContent = "Yellow (Computer's turn)...";
+      this.statusDot.className = 'status-dot dot-p2';
+      return;
+    }
+
+    this.statusText.textContent = `${playerName(this.game.currentPlayer)}'s turn`;
+    this.statusDot.className = `status-dot ${this.game.currentPlayer === PLAYER_1 ? 'dot-p1' : 'dot-p2'}`;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  new App();
+});

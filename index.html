@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect Four</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Connect Four</h1>
+
+    <div class="controls">
+      <div class="mode-toggle">
+        <button id="btn-hvh" class="btn-mode active">Human vs Human</button>
+        <button id="btn-hvc" class="btn-mode">Human vs Computer</button>
+      </div>
+      <button id="btn-new-game" class="btn-new-game">New Game</button>
+    </div>
+
+    <div class="status">
+      <span id="status-dot" class="status-dot dot-p1"></span>
+      <span id="status-text">Red's turn</span>
+    </div>
+
+    <div id="indicators" class="indicators"></div>
+    <div id="board" class="board"></div>
+  </div>
+
+  <script src="js/game.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/computer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
