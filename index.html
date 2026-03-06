@@ -17,11 +17,17 @@
       </div>
       <button id="btn-new-game" class="btn-new-game">New Game</button>
     </div>
+    <div id="difficulty-toggle" class="difficulty-toggle" style="display: none;">
+      <button class="btn-difficulty" data-difficulty="easy">Easy</button>
+      <button class="btn-difficulty active" data-difficulty="normal">Normal</button>
+      <button class="btn-difficulty" data-difficulty="hard">Hard</button>
+    </div>
 
     <div class="status">
       <span id="status-dot" class="status-dot dot-p1"></span>
       <span id="status-text">Red's turn</span>
     </div>
+    <div id="notification" class="notification"></div>
 
     <div id="indicators" class="indicators"></div>
     <div id="board" class="board"></div>

@@ -82,6 +82,32 @@ h1 {
   background: #444;
 }
 
+.difficulty-toggle {
+  display: flex;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #334;
+}
+
+.btn-difficulty {
+  background: #222;
+  color: #aaa;
+  border: none;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.btn-difficulty:hover {
+  background: #333;
+}
+
+.btn-difficulty.active {
+  background: #2457c5;
+  color: #fff;
+}
+
 /* Status */
 .status {
   display: flex;
@@ -103,6 +129,28 @@ h1 {
 .dot-p1 { background: #e63946; }
 .dot-p2 { background: #ffd166; }
 .dot-draw { background: #888; }
+
+.status-dot.thinking {
+  animation: think-pulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes think-pulse {
+  0%   { opacity: 0.4; transform: scale(0.85); }
+  100% { opacity: 1; transform: scale(1.1); }
+}
+
+.notification {
+  font-size: 0.85rem;
+  color: #ff9f43;
+  min-height: 20px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  text-align: center;
+}
+
+.notification.visible {
+  opacity: 1;
+}
 
 /* Indicators */
 .indicators {
@@ -252,7 +300,8 @@ h1 {
     font-size: 1.6rem;
   }
 
-  .btn-mode {
+  .btn-mode,
+  .btn-difficulty {
     padding: 6px 12px;
     font-size: 0.85rem;
   }

@@ -14,10 +14,17 @@ class App {
     this.btnNewGame = document.getElementById('btn-new-game');
     this.statusText = document.getElementById('status-text');
     this.statusDot = document.getElementById('status-dot');
+    this.difficultyToggle = document.getElementById('difficulty-toggle');
+    this.difficultyButtons = document.querySelectorAll('.btn-difficulty');
+    this.notification = document.getElementById('notification');
 
     this.btnHvH.addEventListener('click', () => this.setMode('hvh'));
     this.btnHvC.addEventListener('click', () => this.setMode('hvc'));
     this.btnNewGame.addEventListener('click', () => this.newGame());
+
+    this.difficultyButtons.forEach((btn) => {
+      btn.addEventListener('click', () => this.setDifficulty(btn.dataset.difficulty));
+    });
 
     this.renderer.onColumnClick = (col) => this.handleColumnClick(col);
     this.renderer.onColumnHover = (col) => {
@@ -37,10 +44,12 @@ class App {
     this.mode = mode;
     this.btnHvH.classList.toggle('active', mode === 'hvh');
     this.btnHvC.classList.toggle('active', mode === 'hvc');
+    this.difficultyToggle.style.display = mode === 'hvc' ? 'flex' : 'none';
     this.newGame();
   }
 
   newGame() {
+    this.computer.reset();
     this.game.reset();
     this.renderer.clear();
     this.computerTurn = false;
@@ -48,18 +57,50 @@ class App {
     this.renderer.setIndicatorColor(this.game.currentPlayer);
   }
 
+  setDifficulty(difficulty) {
+    this.computer.difficulty = difficulty;
+    this.difficultyButtons.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.difficulty === difficulty);
+    });
+  }
+
+  showNotification(message) {
+    this.notification.textContent = message;
+    this.notification.classList.add('visible');
+    setTimeout(() => {
+      this.notification.classList.remove('visible');
+    }, 2500);
+  }
+
   async handleColumnClick(col) {
     if (this.game.gameOver || this.computerTurn) return;
 
     const result = await this.makeMove(col);
     if (!result || !result.success) return;
+
+    if (this.mode === 'hvc') {
+      this.computer.recordMove(col);
+    }
+
     if (this.game.gameOver) return;
 
     if (this.mode === 'hvc') {
       this.computerTurn = true;
       this.updateStatus();
       await new Promise((r) => setTimeout(r, 400));
-      const computerCol = this.computer.chooseColumn(this.game);
+
+      const { column: computerCol, error, aborted } = await this.computer.chooseColumn(this.game);
+
+      if (aborted) {
+        this.computerTurn = false;
+        return;
+      }
+
+      if (error) {
+        this.showNotification('Solver unavailable, picking randomly...');
+      }
+
+      this.computer.recordMove(computerCol);
       await this.makeMove(computerCol);
       this.computerTurn = false;
       this.updateStatus();
@@ -109,8 +150,8 @@ class App {
     }
 
     if (this.computerTurn) {
-      this.statusText.textContent = "Yellow (Computer's turn)...";
-      this.statusDot.className = 'status-dot dot-p2';
+      this.statusText.textContent = 'Computer is thinking...';
+      this.statusDot.className = 'status-dot dot-p2 thinking';
       return;
     }
 
