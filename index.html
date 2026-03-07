@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Connect Four</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -18,12 +19,12 @@
       </div>
       <button id="btn-new-game" class="btn-new-game">New Game</button>
     </div>
-    <div id="difficulty-toggle" class="difficulty-toggle" style="display: none;">
+    <div id="difficulty-toggle" class="difficulty-toggle hidden">
       <button class="btn-difficulty" data-difficulty="easy">Easy</button>
       <button class="btn-difficulty active" data-difficulty="normal">Normal</button>
       <button class="btn-difficulty" data-difficulty="hard">Hard</button>
     </div>
-    <div id="cvc-difficulty" class="cvc-difficulty" style="display: none;">
+    <div id="cvc-difficulty" class="cvc-difficulty hidden">
       <div class="cvc-difficulty-row">
         <span class="cvc-label cvc-label-red">Red:</span>
         <div class="difficulty-toggle">
@@ -41,7 +42,7 @@
         </div>
       </div>
     </div>
-    <label id="auto-restart-toggle" class="auto-restart-toggle" style="display: none;">
+    <label id="auto-restart-toggle" class="auto-restart-toggle hidden">
       <input type="checkbox" id="auto-restart-checkbox" checked>
       <span>Auto-restart</span>
     </label>

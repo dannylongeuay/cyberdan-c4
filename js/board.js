@@ -3,6 +3,7 @@ class BoardRenderer {
     this.boardEl = boardEl;
     this.indicatorsEl = indicatorsEl;
     this.cells = [];
+    this.previewCell = null;
     this.isAnimating = false;
     this.onColumnClick = null;
     this.onColumnHover = null;
@@ -60,13 +61,17 @@ class BoardRenderer {
     return new Promise((resolve) => {
       const cell = this.cells[row][col];
       const playerClass = player === PLAYER_1 ? 'player-1' : 'player-2';
-      cell.classList.add(playerClass, `drop-${row}`);
+      cell.style.setProperty('--row', row);
+      cell.classList.add(playerClass);
+      cell.dataset.drop = '';
       const onEnd = () => {
         cell.removeEventListener('animationend', onEnd);
+        clearTimeout(fallback);
         this.isAnimating = false;
         resolve();
       };
       cell.addEventListener('animationend', onEnd);
+      const fallback = setTimeout(onEnd, 1000);
     });
   }
 
@@ -90,16 +95,16 @@ class BoardRenderer {
       const cell = this.cells[row][col];
       if (!cell.classList.contains('player-1') && !cell.classList.contains('player-2')) {
         cell.classList.add(player === PLAYER_1 ? 'preview-p1' : 'preview-p2');
+        this.previewCell = cell;
         break;
       }
     }
   }
 
   clearHoverPreviews() {
-    for (let row = 0; row < ROWS; row++) {
-      for (let col = 0; col < COLS; col++) {
-        this.cells[row][col].classList.remove('preview-p1', 'preview-p2');
-      }
+    if (this.previewCell) {
+      this.previewCell.classList.remove('preview-p1', 'preview-p2');
+      this.previewCell = null;
     }
   }
 
@@ -107,8 +112,10 @@ class BoardRenderer {
     for (let row = 0; row < ROWS; row++) {
       for (let col = 0; col < COLS; col++) {
         this.cells[row][col].className = 'cell';
+        this.cells[row][col].style.removeProperty('--row');
+        delete this.cells[row][col].dataset.drop;
       }
     }
-    this.clearHoverPreviews();
+    this.previewCell = null;
   }
 }

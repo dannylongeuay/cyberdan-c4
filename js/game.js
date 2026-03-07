@@ -15,6 +15,7 @@ class Game {
     this.gameOver = false;
     this.winner = null;
     this.winningCells = null;
+    this.moveHistory = [];
   }
 
   getLowestEmptyRow(col) {
@@ -40,6 +41,7 @@ class Game {
 
     const player = this.currentPlayer;
     this.board[row][col] = player;
+    this.moveHistory.push(col);
 
     const winningCells = this.checkWin(row, col);
     if (winningCells) {

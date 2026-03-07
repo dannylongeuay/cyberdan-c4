@@ -33,23 +33,8 @@ class App {
       btn.addEventListener('click', () => this.setDifficulty(btn.dataset.difficulty));
     });
 
-    document.querySelectorAll('.btn-cvc-red').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.computer.difficulty = btn.dataset.difficulty;
-        document.querySelectorAll('.btn-cvc-red').forEach((b) => {
-          b.classList.toggle('active', b.dataset.difficulty === btn.dataset.difficulty);
-        });
-      });
-    });
-
-    document.querySelectorAll('.btn-cvc-yellow').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.computer2.difficulty = btn.dataset.difficulty;
-        document.querySelectorAll('.btn-cvc-yellow').forEach((b) => {
-          b.classList.toggle('active', b.dataset.difficulty === btn.dataset.difficulty);
-        });
-      });
-    });
+    this.setupCvcDifficultyButtons('.btn-cvc-red', this.computer);
+    this.setupCvcDifficultyButtons('.btn-cvc-yellow', this.computer2);
 
     this.renderer.onColumnClick = (col) => this.handleColumnClick(col);
     this.renderer.onColumnHover = (col) => {
@@ -70,9 +55,9 @@ class App {
     this.btnHvH.classList.toggle('active', mode === 'hvh');
     this.btnHvC.classList.toggle('active', mode === 'hvc');
     this.btnCvC.classList.toggle('active', mode === 'cvc');
-    this.difficultyToggle.style.display = mode === 'hvc' ? 'flex' : 'none';
-    this.cvcDifficulty.style.display = mode === 'cvc' ? 'flex' : 'none';
-    this.autoRestartToggle.style.display = mode === 'cvc' ? 'flex' : 'none';
+    this.difficultyToggle.classList.toggle('hidden', mode !== 'hvc');
+    this.cvcDifficulty.classList.toggle('hidden', mode !== 'cvc');
+    this.autoRestartToggle.classList.toggle('hidden', mode !== 'cvc');
     this.newGame();
   }
 
@@ -109,9 +94,6 @@ class App {
         this.showNotification('Solver unavailable, picking randomly...');
       }
 
-      this.computer.recordMove(column);
-      this.computer2.recordMove(column);
-
       await this.makeMove(column);
 
       if (this.game.gameOver) break;
@@ -139,6 +121,18 @@ class App {
     });
   }
 
+  setupCvcDifficultyButtons(selector, computer) {
+    const buttons = document.querySelectorAll(selector);
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        computer.difficulty = btn.dataset.difficulty;
+        buttons.forEach((b) => {
+          b.classList.toggle('active', b.dataset.difficulty === btn.dataset.difficulty);
+        });
+      });
+    });
+  }
+
   showNotification(message) {
     this.notification.textContent = message;
     this.notification.classList.add('visible');
@@ -152,10 +146,6 @@ class App {
 
     const result = await this.makeMove(col);
     if (!result || !result.success) return;
-
-    if (this.mode === 'hvc') {
-      this.computer.recordMove(col);
-    }
 
     if (this.game.gameOver) return;
 
@@ -175,7 +165,6 @@ class App {
         this.showNotification('Solver unavailable, picking randomly...');
       }
 
-      this.computer.recordMove(computerCol);
       await this.makeMove(computerCol);
       this.computerTurn = false;
       this.updateStatus();

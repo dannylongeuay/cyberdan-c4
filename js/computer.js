@@ -4,21 +4,15 @@ const SOLVER_URL = (window.location.hostname === 'localhost' || window.location.
 
 class ComputerPlayer {
   constructor() {
-    this.moveHistory = [];
     this.difficulty = 'normal';
     this.abortController = null;
   }
 
   reset() {
-    this.moveHistory = [];
     if (this.abortController) {
       this.abortController.abort();
       this.abortController = null;
     }
-  }
-
-  recordMove(col) {
-    this.moveHistory.push(col);
   }
 
   async chooseColumn(game) {
@@ -29,9 +23,9 @@ class ComputerPlayer {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          moves: this.moveHistory,
+          moves: game.moveHistory,
           difficulty: this.difficulty,
-          timeout: 5.0,
+          timeout: 2.5,
         }),
         signal: AbortSignal.any([
           this.abortController.signal,
@@ -42,7 +36,7 @@ class ComputerPlayer {
       const data = await response.json();
       return { column: data.column, error: false };
     } catch (err) {
-      if (this.abortController?.signal.aborted) {
+      if (this.abortController.signal.aborted) {
         return { column: -1, error: true, aborted: true };
       }
 
