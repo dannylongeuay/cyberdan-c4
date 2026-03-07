@@ -108,6 +108,44 @@ h1 {
   color: #fff;
 }
 
+/* CvC difficulty */
+.cvc-difficulty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.cvc-difficulty-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cvc-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-width: 55px;
+  text-align: right;
+}
+
+.cvc-label-red { color: #e63946; }
+.cvc-label-yellow { color: #ffd166; }
+
+/* Auto-restart toggle */
+.auto-restart-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #aaa;
+  cursor: pointer;
+}
+
+.auto-restart-toggle input[type="checkbox"] {
+  accent-color: #2457c5;
+}
+
 /* Status */
 .status {
   display: flex;

@@ -14,6 +14,7 @@
       <div class="mode-toggle">
         <button id="btn-hvh" class="btn-mode active">Human vs Human</button>
         <button id="btn-hvc" class="btn-mode">Human vs Computer</button>
+        <button id="btn-cvc" class="btn-mode">Computer vs Computer</button>
       </div>
       <button id="btn-new-game" class="btn-new-game">New Game</button>
     </div>
@@ -22,6 +23,28 @@
       <button class="btn-difficulty active" data-difficulty="normal">Normal</button>
       <button class="btn-difficulty" data-difficulty="hard">Hard</button>
     </div>
+    <div id="cvc-difficulty" class="cvc-difficulty" style="display: none;">
+      <div class="cvc-difficulty-row">
+        <span class="cvc-label cvc-label-red">Red:</span>
+        <div class="difficulty-toggle">
+          <button class="btn-difficulty btn-cvc-red" data-difficulty="easy">Easy</button>
+          <button class="btn-difficulty btn-cvc-red active" data-difficulty="normal">Normal</button>
+          <button class="btn-difficulty btn-cvc-red" data-difficulty="hard">Hard</button>
+        </div>
+      </div>
+      <div class="cvc-difficulty-row">
+        <span class="cvc-label cvc-label-yellow">Yellow:</span>
+        <div class="difficulty-toggle">
+          <button class="btn-difficulty btn-cvc-yellow" data-difficulty="easy">Easy</button>
+          <button class="btn-difficulty btn-cvc-yellow active" data-difficulty="normal">Normal</button>
+          <button class="btn-difficulty btn-cvc-yellow" data-difficulty="hard">Hard</button>
+        </div>
+      </div>
+    </div>
+    <label id="auto-restart-toggle" class="auto-restart-toggle" style="display: none;">
+      <input type="checkbox" id="auto-restart-checkbox" checked>
+      <span>Auto-restart</span>
+    </label>
 
     <div class="status">
       <span id="status-dot" class="status-dot dot-p1"></span>
